@@ -1,8 +1,55 @@
 # Meeting notes
 
-Newest first. Decisions taken here move to `docs/decisions/decisions-m0.md`; anything left
+Newest first. Decisions taken here move to the milestone log they belong to (`decisions-m0`..`-m4`); anything left
 open stays in `docs/decisions/decisions-pending.md`. Keep the item IDs so they can be
 traced both ways.
+
+---
+
+## 2026-09-15 — Supervisors
+
+**Present:**
+**Phase:** M5, teacher-trainer. Freeze 2026-10-14 — four weeks.
+
+### Raised
+
+| Item | Question | Status |
+|---|---|---|
+| **J5** | A post-processing stage tuned to a transcription service. How different are the Gemini Live models from each other? | Open. See Group J, `decisions-pending.md` |
+| **J6** | How is Gemini Live configured — can we set its parameters, and may we tune them? | Open. Judge settings are currently frozen and unswept |
+| **J7** | **Distil the live model** into a dataset/pipeline/model that stands in for the API, so extraction can be tuned without API calls | Open, and **it collides with a standing rule**. This is the one to explore |
+| **J4** | A spider plot over the metrics, with the floor and ceiling as anchors | **ENDORSED.** Already proposed 2026-08-31 and written up; the supervisors arrived at it independently |
+| **J8** | A metric for how microphone quality affects performance | Open. The data cannot answer it as rendered |
+| **D18** | Is the normalisation / preprocessing chain — not the objective — causing the heavy, flat masking across bands? | Open, and it **competes with a verdict already recorded** |
+
+### The three points that carry a consequence
+
+**J7 contradicts a non-negotiable rule and cannot simply be built.** CLAUDE.md:
+"the judge model must never appear anywhere in the training loop, in any form,
+including as a proxy or a data filter." A distilled Gemini proxy trained against
+is exactly that. The idea is good; what it needs is a decision on which judge
+becomes the held-out evaluator once Gemini is inside the loop. Three routes are
+written out in J7. **Do not start building until that is settled** — the cost of
+getting it wrong is that the headline benchmark stops meaning anything.
+
+**J4 was not a new idea, and that is the useful part.** Proposed 2026-08-31,
+written up in full, and the three things that must change first (no ranking by
+polygon area, floor-to-ceiling normalisation rather than percentage change,
+cardinally normalised axes) all still stand. Supervisor endorsement moves it from
+"Grant's idea" to a scheduled Chapter 4 figure; it does not retract the three
+corrections.
+
+**D18 is a live competing explanation, not a tidy-up.** 2026-09-13 measured that
+83.5 % of our mask is one number per frame and that what frequency shape exists
+is a *static* curve. The same day's flatness sweep refuted the data explanation,
+and the objective was then blamed by elimination. **Preprocessing was
+never tested.** One caveat already recorded — "whether it is the same curve
+across clips is NOT measured" — is the test that separates the two.
+
+**Naming:** "teacher" is taken — it means D14's ECAPA speaker-state teacher, and
+M5 is the teacher-trainer milestone. J7's thing is the **judge proxy**.
+
+→ **Notes:**
 
 ---
 

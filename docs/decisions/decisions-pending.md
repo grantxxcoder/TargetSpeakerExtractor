@@ -34,10 +34,12 @@ actually taken go to the decision log of the milestone they belong to —
   posterior as the supervised input to D13's gate controller. **Gated on D10's
   free ICR measurement**, and it corrects a recorded ceiling: M6's 2.2-point
   oracle was measured per trial, not per frame. See Group D.
-- **J4 — PROPOSAL: a metric *system* (normalised requirement axes, composed and
-  plotted) rather than metrics in isolation.** Diagnosis accepted; ranking by
-  polygon area rejected as order-dependent, and the baseline normalisation must
-  be floor-to-ceiling rather than percentage change. See Group J.
+- **J4 — ENDORSED 2026-09-15: a metric *system* (normalised requirement axes,
+  composed and plotted) rather than metrics in isolation.** Proposed 2026-08-31;
+  the supervisors arrived at the same figure independently. Diagnosis accepted;
+  ranking by polygon area rejected as order-dependent, and the baseline
+  normalisation must be floor-to-ceiling rather than percentage change — those
+  three corrections still stand. See Group J.
 - **E7 — PROPOSAL: use the second T4.** Kaggle's "GPU T4 x2" gives two cards and
   the code uses one; the other has been idle for every run to date. **~2x** for
   about half a day's work, the trap being `DataParallel`'s `module.` state-dict
@@ -57,6 +59,33 @@ actually taken go to the decision log of the milestone they belong to —
   target: separate and denoise, do not dereverberate. Removing a 0.6 s tail inside
   a 300 ms causal window is not possible, and trying trades residue for artefacts,
   which hurt recognition more. Dereverberation kept as an ablation if time allows.
+
+- **J5 — PROPOSAL 2026-09-15: how far do the live models differ from each other?**
+  Cross-family is already measured and large (the judge hears more leakage and
+  less fabrication than the offline ASR); within-family — one Gemini Live ID
+  against another — is unmeasured. No new code: `judge.py` caches per model ID.
+  The post-processor half inherits J7's rule collision. See Group J.
+- **J6 — PROPOSAL 2026-09-15: the judge's configuration surface.** What the Live
+  API exposes, what `judge.py` actually sends, and which defaults we never chose
+  are currently part of the measuring instrument. Free to enumerate; tuning it to
+  flatter our extractor would be gaming, so the legitimate form is a
+  pre-registered sensitivity sweep. See Group J.
+- **J7 — PROPOSAL 2026-09-15: distil the judge into a local proxy.** The idea to
+  explore, and **it collides with CLAUDE.md's rule that the judge may never enter
+  the training loop in any form, proxy included.** Three routes; R1 (promote the
+  open-weight anchor to held-out evaluator) recommended, and it needs sign-off
+  because it edits the stated objective. A free gate — correlate the judge's and
+  the offline ASR's per-trial scores on the 103 trials already held — sizes the
+  prize before any API spend. See Group J.
+- **J8 — PROPOSAL 2026-09-15: a microphone-quality decay curve.** Blocked as the
+  data stands: the renderer's EQ colouration is applied to the **enrolment only**,
+  so the mixture carries no channel variation to stratify over. Degrade at
+  evaluation time rather than re-rendering. See Group J.
+- **D18 — PROPOSAL 2026-09-15: is preprocessing, not the objective, what flattens
+  the mask?** Competes with the verdict reached by elimination on 2026-09-13.
+  Suspects: per-band `SubbandNorm`, the unjustified `wesep_16k` band plan, level
+  handling. **The first test is free and already logged as a gap** — whether the
+  static EQ curve is the same across clips was never measured. See Group D.
 
 ## Closed (A, B) — see `decisions-m0.md` for the reasoning
 
@@ -1053,9 +1082,12 @@ sensitivity requirement.
 
 ### J4. PROPOSAL — a metric *system*: normalised requirement axes, composed, plotted
 
-**Status: OPEN, proposed 2026-08-31 (Grant's idea). Not a decision yet. The
-diagnosis is right, the normalisation and the composition rule both need
-changing before it is defensible, and one part of it as pitched is unsound.**
+**Status: OPEN, proposed 2026-08-31 (Grant's idea). ENDORSED by the supervisors
+2026-09-15, who proposed the same figure independently — see
+`docs/meetings/meetings.md`. Still not a decision: endorsement is of the picture,
+and the three corrections below are untouched by it. The diagnosis is right, the
+normalisation and the composition rule both need changing before it is
+defensible, and one part of it as pitched is unsound.**
 
 **The problem it solves, and it is real.** LCF-WER, ICR, NRR, SI-SDR,
 DNSMOS (P.835 since 2026-09-01), offline WER and latency is seven numbers, and B13 requires each of
@@ -3210,3 +3242,199 @@ SAME way, so the confound cannot explain the result away — it reinforces it.
   `sir0_privval`, per SIR band, scores it.
 - **Single seed, n=50, one architecture.** Run-to-run training variance is still
   unmeasured and sits on top of every interval here.
+
+---
+
+## Raised at the 2026-09-15 supervisor meeting — J5, J6, J7, J8, D18
+
+All six meeting items live here. J4 was raised too and is **endorsed, not new** —
+see its section above. `docs/meetings/meetings.md` 2026-09-15.
+
+### J5. A post-processor tuned to the transcription service, and how far the live models differ from each other
+
+**Status: OPEN, raised 2026-09-15. The cross-listener half is already half-answered
+and the answer is "they differ a lot".**
+
+**What is already measured.** Two listeners, different families, same 103 trials
+(`project-state.md`). The judge hears **more** leakage than the offline ASR
+(ICR@2 75.7 % vs 66.9 %; leaked mass 63.3 % vs 51.3 %) and **less** fabrication
+(FR@2 32.0 % vs 57.3 %), and their ceilings differ by five points (1.05 % vs
+5.85 %). **Listener choice already moves the numbers by more than any system we
+have built moves them.**
+
+**What is NOT measured, and is what was actually asked: within-family spread.**
+Two Gemini Live IDs against each other. Nothing in the project compares one live
+model to another — every judge number to date is one model ID.
+
+**The cheap test, and it needs no new code.** `judge.py` caches on
+`(model_id, prompt_sha, backend, trial, clip)`, so a second model ID is a re-run
+over the same trials with no code change. Run **J2's existing ceiling gate first**
+(~20 trials, clean target in, read LCF-WER) across the candidate IDs, then the
+full 103 only for those that pass. Scaled from J2's measured price, ~$4 per model
+for the full set.
+
+**The decision this forces.** If two models in the same family disagree by more
+than the ±8-point noise floor (`decisions-m3.md` 2026-09-12), **the judge is a
+reported variable and not a constant**, and every headline number needs its model
+ID read as part of the result rather than as a footnote. CLAUDE.md already demands
+the ID be recorded; this would make it load-bearing.
+
+**The post-processing half is J7's problem in miniature.** Tuning a post-processor
+to a particular transcriber is the judge in the loop as a selection criterion —
+see J7's rule collision. It also inherits a measured ceiling: the cheap post-hoc
+route was closed on 2026-09-12 ("the mask's flatness blocks it, no post-processor
+can manufacture a confidence map the model does not emit"). **Do not re-open
+post-processing before D18 and J7 are settled.**
+
+### J6. What the live judge's configuration surface actually is, and whether we may tune it
+
+**Status: OPEN, raised 2026-09-15. Zero-cost to answer, and it has a gaming edge.**
+
+**What is frozen today.** Model ID, prompt (sha256[:12] recorded on every result),
+backend, repeat index; design constraints in `experiments/configs/judge_gate.yaml`.
+**What is not known** is what else the Live API exposes — system instruction,
+temperature, turn/endpointing behaviour, input audio format and sample rate,
+response modality — and whether any of it moves the numbers. Nothing has been
+swept.
+
+**Do this first, it costs nothing:** enumerate the documented parameters for the
+exact model ID in use, diff them against what `judge.py` actually sends, and write
+the effective settings into `judge_gate.yaml`. Today, defaults we never chose are
+part of the measuring instrument and are unrecorded.
+
+**Where the line is.** Tuning judge settings until our extractor scores better is
+gaming our own benchmark — the same failure J4 rejects area-ranking for. The
+legitimate form is **a sensitivity sweep, pre-registered and reported**, exactly
+as J3 discharged the ICR threshold: show the conclusions do not move. One setting
+is then frozen before results are seen, and CLAUDE.md's recording rule extends to
+it.
+
+### J7. Distil the live model into a judge proxy — the idea to explore, and it collides with a non-negotiable rule
+
+**Status: OPEN, raised 2026-09-15, and the one Grant wants. NOT buildable as
+pitched. A decision is required before any code.**
+
+**The idea.** Replace API calls with a local model that predicts what the live
+model would report: a classifier over what the judge would make of the audio, or a
+regressor onto LCF-WER. The regressor is the interesting form — taking the
+extractor's waveform, it is **differentiable**, so it can be a training loss with
+no API in the inner loop.
+
+**Why it is attractive, stated fairly.** It would give a content signal that is
+*judge-shaped* rather than ASR-shaped, and the gap between those two is a measured
+fact in this project, not a guess (J5's first paragraph). Cost is not the
+obstacle: 21,208 trials are already rendered, and labels scale from J2's measured
+price to roughly **$35 for 20,000 calls**.
+
+**THE COLLISION.** CLAUDE.md: *"The judge model must never appear anywhere in the
+training loop, in any form, including as a proxy or a data filter."* A distilled
+Gemini proxy is the judge in the loop one step removed. **Distillation does not
+launder it** — every label the proxy learns from came from the judge. Training
+against it makes the benchmark a measure of how well we fit our own evaluator.
+
+**Three routes, and only one is both clean and the idea.**
+
+| route | what it is | what it costs |
+|---|---|---|
+| **R1 — promote a held-out judge** | Distil Gemini; score the headline on the different-family open-weight anchor J2 already mandates | The anchor must pass J2's ceiling gate and becomes the headline, so "Gemini Live" moves from evaluator to training signal. The stated objective is edited, and that must be argued in writing |
+| R2 — proxy for search only | Never in the gradient; every selection confirmed on the real judge | Still a data filter, so still against the rule as written. Needs the rule amended and the amendment recorded, and the confirmation runs give back much of the saving |
+| R3 — distil an ASR/SSL stack, never touch Gemini | Rule-clean | It is not the idea — it is what training already does |
+
+**Recommendation: R1**, because it keeps a genuinely untouched evaluator and the
+anchor is already required for reproducibility. It needs supervisor sign-off, like
+J1, because it edits the project's stated objective rather than an implementation
+detail.
+
+**The gaming risk is the whole reason this project exists, so it must be stated.**
+An extractor optimised against a learned proxy will exploit the proxy's error.
+This is precisely the surface `metric-definitions.md` was designed to resist. If
+R1 is taken, **the held-out judge must be scored at every checkpoint, not at the
+end** — the divergence between proxy score and held-out score is the experiment,
+and it is also the thesis result.
+
+**RUN THIS FREE GATE BEFORE BUILDING ANYTHING.** We already hold the judge's and
+the offline ASR's per-trial scores on the same 103 trials. **Correlate them per
+trial.** If the free offline ASR already predicts the judge's per-trial LCF-WER
+well, a distilled proxy is only worth the residual, and that residual is the
+entire contribution — which tells us the size of the prize before a single API
+call is spent. No GPU, no cost, data on disk.
+
+**Naming.** Call it the **judge proxy**. "Teacher" is taken by D14's ECAPA
+speaker-state teacher and by M5's milestone name.
+
+### J8. A metric for how microphone quality affects performance
+
+**Status: OPEN, raised 2026-09-15. The rendered data cannot answer it as it
+stands.**
+
+**The blocker, and it is a fact about the renderer.** `eq_curve` in
+`src/data/render.py` applies random RMS-preserving peaking EQ — 3 bands, ±6 dB,
+Q=1, parameters recorded per trial, after CARTSE's channel-gap augmentation (Li &
+Seki, 2026) via `data-construction-parameters.md` `enrollment_eq_augmentation`.
+**It is applied to the enrolment only. The mixture is never coloured.** So there
+is no mic-quality variation on the input to stratify over. `definitions.md`
+already names channel/device mismatch as central to this concern, and the data
+does not carry it.
+
+**Two routes, and re-rendering is the wrong one.** Re-rendering with mixture-side
+colouration breaks comparability with every trained checkpoint — the same argument
+that CUT the enrolment-offset fix on 2026-09-03. **Apply the degradation at
+evaluation time to the already-rendered mixture instead:** no re-render, no
+retraining, and the floor and ceiling are recomputed at each level so every point
+stays floor-to-ceiling normalised and drops straight onto a J4 axis.
+
+**Declare the ladder in advance** — band-limiting (8 k → 4 k → 3.4 k telephone),
+the existing peaking curve at increasing dB, additive mic self-noise — and report
+a **decay curve**, as B11 does for latency, never one number.
+
+**The honest claim, which is narrower than the question.** The model saw no
+mixture-side colouration in training, so this measures **robustness to an unseen
+channel**, not microphone quality in general. Say that when the curve is quoted.
+
+### D18. Is the preprocessing and normalisation chain — not the objective — what makes the mask flat?
+
+**Status: OPEN, raised 2026-09-15. It COMPETES with a verdict already recorded,
+and the first test is free.**
+
+**What is recorded.** 2026-09-13's decomposition: `gain(t)` 83.5 % of our mask
+over all frames, and during overlap `gain(t)` 46.4 % / `eq(f)` 35.2 % /
+interaction 18.3 % against the ideal mask's 75.9 % interaction. The frequency
+shape we do have is **static within a clip**. The data explanation was *refuted*
+by the 2026-09-13 flatness sweep, and the objective was then blamed **by
+elimination**.
+
+**The gap: preprocessing was never a candidate.** Three suspects, all cheap.
+
+1. **Per-band normalisation.** `SubbandNorm` (`src/models/modules.py:46`) gives
+   every band its own `ChannelWiseLayerNorm` — deliberately, so quiet high bands
+   stay numerically visible (`decisions-m1.md` 2026-08-18). The consequence to
+   check: **the relative level between bands is normalised away before the
+   sequence stack**, so the model may have no per-mixture evidence of what each
+   band's level should be, and falls back on a learned constant. A learned
+   constant per band **is** a static `eq(f)`.
+2. **The band plan.** `wesep_16k` is inherited and, by our own note in
+   `src/models/bands.py`, "unpublished and unjustified anywhere in the
+   literature": 15×100 Hz below 1.5 kHz against a single 2 kHz band at the top.
+   The persistent dark band below 500 Hz sits in the finest part of that plan.
+   **`uniform_32` and `yu_truncated` already exist as presets for exactly this
+   ablation** — a config switch, no code.
+3. **Levels in the data path.** The render chain is BS.1770 with one common clip
+   guard, and `dataset_loader` rescales only on clipping — no per-trial input
+   normalisation. Confirm train and eval see identical levels.
+
+**THE FREE TEST, and it is already logged as a gap.** Caveat 2 of the 2026-09-13
+decomposition: *"'Fixed EQ' is measured WITHIN a clip. Whether it is the same
+curve across clips is NOT measured."* **Measure it.** Constant across clips and
+across mixtures ⇒ baked into the weights ⇒ preprocessing or architecture, and D18
+is live. Moving per mixture ⇒ adaptive ⇒ the objective explanation stands.
+`diagnose_mask_structure.py` stores shares, not curves, so this is a small change
+to that script and one CPU pass — no GPU, no training.
+
+**Ordering: the cross-clip test runs BEFORE the band-plan ablation and before any
+D18 training arm.**
+
+**This does not overturn the flatness verdict, and must not be written up as
+though it does.** Both can be true at once: the objective's optimum is a volume
+knob, *and* the normalisation makes the volume knob the only solution the model
+can reach. The first is about where the minimum is; the second is about what the
+architecture can express.
