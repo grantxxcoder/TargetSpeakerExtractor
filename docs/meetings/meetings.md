@@ -17,20 +17,23 @@ traced both ways.
 |---|---|---|
 | **J5** | A post-processing stage tuned to a transcription service. How different are the Gemini Live models from each other? | Open. See Group J, `decisions-pending.md` |
 | **J6** | How is Gemini Live configured — can we set its parameters, and may we tune them? | Open. Judge settings are currently frozen and unswept |
-| **J7** | **Distil the live model** into a dataset/pipeline/model that stands in for the API, so extraction can be tuned without API calls | Open, and **it collides with a standing rule**. This is the one to explore |
+| **J7** | **Distil the live model** into a dataset/pipeline/model that stands in for the API, so extraction can be tuned without API calls | **SIGNED OFF the same day** — see below. The engineering is open |
 | **J4** | A spider plot over the metrics, with the floor and ceiling as anchors | **ENDORSED.** Already proposed 2026-08-31 and written up; the supervisors arrived at it independently |
-| **J8** | A metric for how microphone quality affects performance | Open. The data cannot answer it as rendered |
+| **J8** | A metric for how microphone quality affects performance | Open. **Route decided: new clips, rendered at the end** |
 | **D18** | Is the normalisation / preprocessing chain — not the objective — causing the heavy, flat masking across bands? | Open, and it **competes with a verdict already recorded** |
 
 ### The three points that carry a consequence
 
-**J7 contradicts a non-negotiable rule and cannot simply be built.** CLAUDE.md:
-"the judge model must never appear anywhere in the training loop, in any form,
-including as a proxy or a data filter." A distilled Gemini proxy trained against
-is exactly that. The idea is good; what it needs is a decision on which judge
-becomes the held-out evaluator once Gemini is inside the loop. Three routes are
-written out in J7. **Do not start building until that is settled** — the cost of
-getting it wrong is that the headline benchmark stops meaning anything.
+**J7 contradicted a non-negotiable rule, and the rule was changed.** CLAUDE.md
+read: "the judge model must never appear anywhere in the training loop, in any
+form, including as a proxy or a data filter." A distilled Gemini proxy trained
+against is exactly that. **Signed off later the same day**: the judge may now be
+distilled and tuned against, and overfitting to one transcriber is a declared
+goal. CLAUDE.md is amended in place and `decisions-m4.md` 2026-09-15 records it.
+**The safeguard that replaces the rule is not optional** — a listener never tuned
+against is scored on every checkpoint, and the claim rests on the gap between the
+tuned and untuned listener, because a model tuned against the judge scores well
+by construction.
 
 **J4 was not a new idea, and that is the useful part.** Proposed 2026-08-31,
 written up in full, and the three things that must change first (no ranking by
@@ -48,6 +51,13 @@ across clips is NOT measured" — is the test that separates the two.
 
 **Naming:** "teacher" is taken — it means D14's ECAPA speaker-state teacher, and
 M5 is the teacher-trainer milestone. J7's thing is the **judge proxy**.
+
+### Since the meeting, same day
+
+- **J7 signed off** — the judge may enter the training loop. CLAUDE.md amended,
+  `decisions-m4.md` 2026-09-15.
+- **J8 route decided** — microphone quality is measured on **new clips rendered
+  at the end**, not by degrading the existing renders.
 
 → **Notes:**
 

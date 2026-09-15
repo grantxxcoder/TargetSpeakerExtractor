@@ -13,11 +13,17 @@ Working setup:
    metric for live-model content fidelity, plus the harness that computes
    it. See docs/data/metric-definitions.md.
 2. **Train with differentiable proxies; judge with the live model.** A live
-   API model cannot be backpropagated through, so it is a held-out judge
-   only. Training uses differentiable proxies (frozen-ASR/SSL feature
-   matching, optionally ASR cross-entropy, speaker and VAD terms).
-   **The proxy must be a different model family from the judge** — training
-   against your own evaluator makes the benchmark meaningless.
+   API model cannot be backpropagated through, so training uses differentiable
+   proxies (frozen-ASR/SSL feature matching, optionally ASR cross-entropy,
+   speaker and VAD terms).
+   **AMENDED 2026-09-15 on supervisor sign-off.** The judge was a held-out
+   evaluator only, and the proxy had to be a different model family from it.
+   Distilling the judge and tuning against it is now permitted, and is a
+   declared goal: a pipeline that deliberately overfits to one transcriber.
+   What replaces the old protection is that **a listener never tuned against
+   must be scored on every checkpoint** — the untuned score is what carries the
+   claim, and the tuned score alone proves nothing. See
+   docs/decisions/decisions-m4.md 2026-09-15.
 3. **Data is ours.** Training and primary eval are constructed mixtures
    (LibriSpeech-derived + real noise/reverb), because differentiable
    proxies need a clean target signal and exact ground-truth text — neither
@@ -84,8 +90,12 @@ real conversational TSE.
   stating that in the text condition the judge is close to a pass-through,
   so the number mostly reflects the front-end ASR, not the judge's
   listening.
-- The judge model must never appear anywhere in the training loop, in any
-  form, including as a proxy or a data filter.
+- The judge may enter the training loop (**amended 2026-09-15**; it was barred
+  in any form, proxy or data filter included). Two things are now mandatory
+  instead: **every checkpoint is also scored on a listener that was never tuned
+  against**, and **every table states which regime produced each number** —
+  judge held out, or judge tuned against. Results dated before 2026-09-15 are
+  all held-out. decisions-m4.md 2026-09-15.
 - Prefer small, single-purpose PRs over large ones.
 - When generating text/markdown files, I do not want long explanations. Short, concise answers are
   always preferred unless expressly asked otherwise.

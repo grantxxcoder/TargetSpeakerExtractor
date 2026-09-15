@@ -70,17 +70,18 @@ actually taken go to the decision log of the milestone they belong to —
   are currently part of the measuring instrument. Free to enumerate; tuning it to
   flatter our extractor would be gaming, so the legitimate form is a
   pre-registered sensitivity sweep. See Group J.
-- **J7 — PROPOSAL 2026-09-15: distil the judge into a local proxy.** The idea to
-  explore, and **it collides with CLAUDE.md's rule that the judge may never enter
-  the training loop in any form, proxy included.** Three routes; R1 (promote the
-  open-weight anchor to held-out evaluator) recommended, and it needs sign-off
-  because it edits the stated objective. A free gate — correlate the judge's and
-  the offline ASR's per-trial scores on the 103 trials already held — sizes the
-  prize before any API spend. See Group J.
-- **J8 — PROPOSAL 2026-09-15: a microphone-quality decay curve.** Blocked as the
-  data stands: the renderer's EQ colouration is applied to the **enrolment only**,
-  so the mixture carries no channel variation to stratify over. Degrade at
-  evaluation time rather than re-rendering. See Group J.
+- **J7 — SIGNED OFF 2026-09-15: distil the judge and tune against it.** The rule
+  barring the judge from the training loop is amended, not worked around
+  (`decisions-m4.md` 2026-09-15; CLAUDE.md amended in place). The goal is a
+  pipeline that deliberately overfits to one transcriber. **The safeguard that
+  replaces the rule is mandatory:** a listener never tuned against is scored on
+  every checkpoint, and the claim rests on the tuned-vs-untuned gap. The
+  engineering is open, and the free sizing gate still runs first. See Group J.
+- **J8 — PROPOSAL 2026-09-15: a microphone-quality decay curve. ROUTE DECIDED —
+  new clips, rendered at the end.** The current data cannot answer it: the
+  renderer's EQ colouration is applied to the **enrolment only**, so the mixture
+  carries no channel variation to stratify over. New clips are different trials,
+  so they get their own floor, ceiling and table. See Group J.
 - **D18 — PROPOSAL 2026-09-15: is preprocessing, not the objective, what flattens
   the mask?** Competes with the verdict reached by elimination on 2026-09-13.
   Suspects: per-band `SubbandNorm`, the unjustified `wesep_16k` band plan, level
@@ -3311,8 +3312,12 @@ it.
 
 ### J7. Distil the live model into a judge proxy — the idea to explore, and it collides with a non-negotiable rule
 
-**Status: OPEN, raised 2026-09-15, and the one Grant wants. NOT buildable as
-pitched. A decision is required before any code.**
+**Status: THE RULE QUESTION IS CLOSED — SIGNED OFF 2026-09-15, the same day it
+was raised. The judge may be distilled, used as a proxy objective and tuned
+against; a pipeline that deliberately overfits to one transcriber is now a
+declared goal. `decisions-m4.md` 2026-09-15, and CLAUDE.md is amended in place.
+THE ENGINEERING IS STILL OPEN and everything below still applies — the safeguard
+changed, it did not disappear.**
 
 **The idea.** Replace API calls with a local model that predicts what the live
 model would report: a classifier over what the judge would make of the audio, or a
@@ -3326,11 +3331,20 @@ fact in this project, not a guess (J5's first paragraph). Cost is not the
 obstacle: 21,208 trials are already rendered, and labels scale from J2's measured
 price to roughly **$35 for 20,000 calls**.
 
-**THE COLLISION.** CLAUDE.md: *"The judge model must never appear anywhere in the
-training loop, in any form, including as a proxy or a data filter."* A distilled
-Gemini proxy is the judge in the loop one step removed. **Distillation does not
-launder it** — every label the proxy learns from came from the judge. Training
-against it makes the benchmark a measure of how well we fit our own evaluator.
+**THE COLLISION, AND HOW IT WAS RESOLVED.** CLAUDE.md read: *"The judge model
+must never appear anywhere in the training loop, in any form, including as a
+proxy or a data filter."* A distilled Gemini proxy is the judge in the loop one
+step removed, and **distillation does not launder it** — every label the proxy
+learns from came from the judge.
+
+**Resolved 2026-09-15 by amending the rule, not by picking a route.** None of R1,
+R2 or R3 below was taken as written; the bar was lifted instead. **What survives
+from R1 is its safeguard, and it is now mandatory:** a listener that was never
+tuned against is scored on every checkpoint, and the claim rests on the gap
+between the tuned and the untuned listener rather than on the tuned score.
+Without it a model tuned against the judge scores well by construction and the
+number proves nothing. The offline ASR already fills the role — different family,
+already built, free.
 
 **Three routes, and only one is both clean and the idea.**
 
@@ -3340,10 +3354,10 @@ against it makes the benchmark a measure of how well we fit our own evaluator.
 | R2 — proxy for search only | Never in the gradient; every selection confirmed on the real judge | Still a data filter, so still against the rule as written. Needs the rule amended and the amendment recorded, and the confirmation runs give back much of the saving |
 | R3 — distil an ASR/SSL stack, never touch Gemini | Rule-clean | It is not the idea — it is what training already does |
 
-**Recommendation: R1**, because it keeps a genuinely untouched evaluator and the
-anchor is already required for reproducibility. It needs supervisor sign-off, like
-J1, because it edits the project's stated objective rather than an implementation
-detail.
+**Superseded 2026-09-15.** R1 was the recommendation and the sign-off went
+further — the rule was amended rather than worked around. The table is kept as
+the record of what was weighed, and R1's held-out listener is retained as the
+condition on the whole workstream.
 
 **The gaming risk is the whole reason this project exists, so it must be stated.**
 An extractor optimised against a learned proxy will exploit the proxy's error.
@@ -3364,8 +3378,9 @@ speaker-state teacher and by M5's milestone name.
 
 ### J8. A metric for how microphone quality affects performance
 
-**Status: OPEN, raised 2026-09-15. The rendered data cannot answer it as it
-stands.**
+**Status: OPEN, raised 2026-09-15. ROUTE DECIDED the same day — new clips,
+rendered at the end of the project. The ladder, the levels and which score reads
+them are still open.**
 
 **The blocker, and it is a fact about the renderer.** `eq_curve` in
 `src/data/render.py` applies random RMS-preserving peaking EQ — 3 bands, ±6 dB,
@@ -3376,12 +3391,14 @@ is no mic-quality variation on the input to stratify over. `definitions.md`
 already names channel/device mismatch as central to this concern, and the data
 does not carry it.
 
-**Two routes, and re-rendering is the wrong one.** Re-rendering with mixture-side
-colouration breaks comparability with every trained checkpoint — the same argument
-that CUT the enrolment-offset fix on 2026-09-03. **Apply the degradation at
-evaluation time to the already-rendered mixture instead:** no re-render, no
-retraining, and the floor and ceiling are recomputed at each level so every point
-stays floor-to-ceiling normalised and drops straight onto a J4 axis.
+**DECIDED: a new set of clips, rendered at the end.** Degrading the existing
+renders at evaluation time was the cheaper alternative and was not taken. The
+consequence to carry is comparability: **new clips are different trials, so their
+floor and ceiling must be recomputed and their numbers must never sit in a table
+beside `sir0_val` rows** — the rule already applied to `sir0_privval` ("different
+trials, different speakers, different n — different table"). Rendering at the end
+also means no trained checkpoint is invalidated, which was the objection to
+re-rendering in the first place.
 
 **Declare the ladder in advance** — band-limiting (8 k → 4 k → 3.4 k telephone),
 the existing peaking curve at increasing dB, additive mic self-noise — and report

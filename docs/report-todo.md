@@ -13,7 +13,14 @@ written after it.
   repeats. Currently blocks any claim that the two models differ.
 - **#10 AMI real-audio transfer check** — DNSMOS only; ceiling approximate from IHM.
 - **#11 GPU latency**, and re-time the 4,976 checkpoint at 2250 chunks so the
-  RTF rows are comparable.
+  RTF rows are comparable. **The latency table now flags that row as timed over
+  500 chunks and not comparable** (2026-09-15), so this is a correctness fix, not
+  cosmetic.
+- **#12 `experiments/setup.tex` says the judge "is held out and never appears in
+  the training loop in any form".** True of every result in the report today, and
+  **false from 2026-09-15** for anything the distillation pipeline produces (J7
+  signed off). Qualify it by regime — held-out for all current numbers, tuned for
+  the new pipeline — rather than deleting it. Do it when the pipeline lands.
 
 ## Writing
 

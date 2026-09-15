@@ -13,10 +13,15 @@ offline ASR that produces them are M3 (`decisions-m3.md`). Keeping them apart is
 what stops the divergence result of `metric-definitions.md` 6 from being an
 argument about one instrument measuring itself.
 
-**Standing constraint on everything in this file (CLAUDE.md).** The judge model
-never appears in the training loop, in any form, including as a proxy or a data
-filter. Every judge result records the exact model ID, the exact prompt, the
-input modality and the run date, because closed models change silently.
+**Standing constraint on everything in this file (CLAUDE.md).** Every judge
+result records the exact model ID, the exact prompt, the input modality and the
+run date, because closed models change silently.
+
+**AMENDED 2026-09-15.** The judge was barred from the training loop in any form,
+proxy or data filter included. That bar is lifted on supervisor sign-off — see
+2026-09-15 at the end of this file. **Every result dated before 2026-09-15 was
+produced under the old rule, with the judge held out**, and the two regimes must
+never be pooled in one table without saying which is which.
 
 ---
 
@@ -800,3 +805,49 @@ row rather than add one.
   run cannot be made against the unused prompt by copy-paste.
 - The appendix reproduces `judge_prompt.txt` verbatim **with its hash**, which is
   the machine-checkable form of CLAUDE.md's "record the exact prompt".
+
+---
+
+## 2026-09-15 — J7 SIGNED OFF: the judge MAY enter the training loop, and the benchmark claim changes with it
+
+**Decision, on supervisor sign-off: build a pipeline that deliberately overfits
+to a particular transcriber.** The judge may be distilled, used as a proxy
+objective, and used to select. `decisions-pending.md` J7 raised it; this closes
+the rule question and leaves the engineering open.
+
+**What it overturns.** CLAUDE.md's standing rule that the judge never appears in
+the training loop in any form. That rule is amended in place and points here.
+The standing-constraint block at the head of this file is amended too.
+
+**The condition that keeps a result, and it is not optional.** Once the judge is
+a training signal, **its own scores stop being a benchmark and become a training
+metric.** A model tuned against it will score well by construction, and that
+number then proves nothing on its own. So:
+
+- **A listener that was never tuned against must be scored on every checkpoint**,
+  not at the end.
+- **The claim changes.** Not "we improved live-model content fidelity" but "an
+  extractor can be tuned to a specific listener". What supports it is **the gap
+  between the tuned and the untuned listener**, not the tuned score.
+- If tuning to the judge also lifts the untuned listener, that is a *stronger*
+  result — it means the pipeline learned something about speech rather than about
+  Gemini. If it does not, that is the honest finding and it is still publishable.
+
+**The held-out listener is already built.** The offline ASR (`faster-whisper
+small.en`, M3) is a different model family, costs nothing, and we already hold
+its per-trial disagreement with the judge. J2's open-weight anchor remains the
+reproducibility anchor. Nothing new has to exist before the untuned side can be
+scored.
+
+**The anchors are unaffected.** Floor (unprocessed mixture) and ceiling (clean
+target) are computed from audio, not from a trained model, so they stay valid
+across the change and remain the normalisation for every axis.
+
+**Everything scored before today was produced with the judge held out.** No
+result in the report is retroactively contaminated. **The write-up must state
+which regime each number came from** — held-out judge for every result to date,
+tuned judge for anything the new pipeline produces — because a reader cannot tell
+them apart from the tables.
+
+**Unchanged by this decision.** Every judge result still records the exact model
+ID, the exact prompt, the input modality and the run date.
