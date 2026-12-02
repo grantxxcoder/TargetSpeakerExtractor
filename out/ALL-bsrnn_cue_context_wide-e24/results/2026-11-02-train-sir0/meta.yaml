@@ -1,0 +1,69 @@
+date: '2026-11-02'
+script: scripts/train.py
+seed: 42
+config: experiments/configs/bsrnn_cue_context_wide.yaml
+config_md5: 9452ff0748ea2dbe08ed789d416719b7
+manifest: /kaggle/input/datasets/grantbooysen/tse-audio-s0-v3/data/manifests/sir0_train.csv
+manifest_config_md5: c139dc0ccf25658ff0a64b8482c6ec25
+device: cuda
+resumed: true
+model:
+  system: extension
+  n_parameters: 13882032
+  n_bands: 32
+epochs_requested: 24
+epochs_run: 7
+early_stopped: false
+wall_seconds: 25476.0
+seconds_per_epoch: 3639.4
+data:
+  sample_rate: 16000
+  chunk_s: 4.008
+  enrollment_variants: 3
+  num_workers: 4
+  batch_size: 3
+loss:
+  w: 0.458
+  w_schedule:
+    w_start: 0.0
+    warmup_steps: 6632
+    ramp_steps: 4974
+  w_m: 9.62
+  w_g: 1.69
+  gain_delta_db: 3.0
+  tau_pres: 0.001
+  tau_abs: 0.01
+  p: 0.3
+  windows_ms:
+  - 8
+  - 16
+  - 32
+  - 64
+training:
+  lr: 0.0005
+  epochs: 100
+  patience: 10
+  grad_clip: 5.0
+  weight_decay: 0.0001
+  lr_factor: 0.5
+  lr_patience: 3
+  select_abs_max: -10.0
+  keep_stride: 3
+  keep_top_k: 3
+best_val:
+  epoch: 21
+  total: -5.501944925503796
+  L_pres: -3.993123356566918
+  L_MR: 0.14788165300285222
+  L_abs: -15.23250048452144
+  content_wer_ema: 55.112072574143525
+  lr: 0.00025
+final_train:
+  total: -10.976002758307029
+  L_pres: -7.6585147210079505
+  L_MR: 0.12666580697758675
+  L_gain: 1.0584989206408904
+  L_abs: -18.460900011054104
+  n_present: 12632
+  n_absent: 7276
+checkpoint: /kaggle/working/models/model_sir0.pt

@@ -45,6 +45,23 @@ TSE   & Target speaker extraction \\
 VAD & Voice activity detection \\
 WER   & Word error rate \\
 \end{longtable}
+Problem statement — 1:20 [2:05]
+
+People are remarkably good at following one voice in a noisy room. Cherry named this the cocktail party problem in 1953.
+
+Target speaker extraction gives machines the same skill.
+
+You give a model a short snippet of someone's voice to learn ……., TO BE ABLE TO extract that voice from a different piece of audio.
+
+Currently in the literature, the TSE domain has primarily focused on doing extraction for the benefit of human listeners, and not for anything else.
+But the world is changing to use things like voice assistants to become the listeners.
+
+And so there is a gap as we no longer are optimising extraction so that it sounds good to a human, but rather to a machine learning model.
+
+This key point thus introduces 3 gaps:
+Architectures for voice model listeners have not thoroughly been explored.
+The scoring system focuses on how good the audio sounds HUMAN, or by how closely it resembles the clean audio => but this is not necessarily reflective of the voice assistants performance.
+Conventional metrics do not take into account interfering speakers, which a human might be able to distinguish but perhaps not a voice assistant.
 
 
 
