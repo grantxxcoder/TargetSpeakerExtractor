@@ -8,7 +8,7 @@ Luo and Yu \cite{luo2023music} propose the BSRNN model as a frequency-domain sep
 
 \subsubsection{Short-time Fourier transform}
 \label{sec:stft}
-The model operates in the time-frequency domain rather than on the waveform. To ensure the input audio is in suitable form, a short-time Fourier transform (STFT) is applied by cutting the waveform into short, overlapping frames. A window function is applied to each frame, and then a discrete Fourier transform is applied to each windowed frame. The result is a complex-valued spectrogram, a two-dimensional representation of the audio signal. On the horizontal axis is time, and on the vertical axis is frequency. 
+The model operates in the time-frequency domain rather than on the waveform. To ensure the input audio is in a suitable form, a short-time Fourier transform (STFT) is applied by cutting the waveform into short, overlapping frames. After applying a window function to each frame, a discrete Fourier transform is applied. The result is a complex-valued spectrogram and contains two dimensions of the audio signal.
 
 \subsubsection{Band plan}
 \label{sec:bandplan}
@@ -142,7 +142,7 @@ L = (1 - w) \operatorname*{mean}_{\textup{target present}}
       \big[\, L_\textup{abs} \,\big].
 \label{eq:total}
 \end{equation}
- The decision to average over the crops within each branch rather than over the entire batch is deliberate. During an epoch, a random crop can draw a trial whose label says both target and interferer are present, but the crop itself may contain silence (occurs in \SI{5.8}{\percent} of cases). The model should therefore be rewarded for silence where the loss should not be diluted by the presence of other crops in the batch. Therefore the branch a crop belongs to is decided from the audio of the cropped target itself, not from the trial's label.
+ The decision to average over the crops within each branch rather than over the entire batch is deliberate. During an epoch, a random crop can draw a trial whose label says both target and interferer are present, but the crop itself may contain silence (this occurs in \SI{5.8}{\percent} of cases). The model should therefore be rewarded for silence where the loss should not be diluted by the presence of other crops in the batch. Therefore the branch a crop belongs to is decided from the audio of the cropped target itself, not from the trial's label.
 
 \paragraph{Weights.} 
 

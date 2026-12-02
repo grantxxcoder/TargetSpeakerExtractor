@@ -73,7 +73,15 @@ Machine unless stated: laptop, Intel i5-1135G7, **4 physical cores / 8 threads**
 | 2026-09-23 | `content_probe.score()` end-to-end smoke, 3 clips | 3 clips, sir0_val, untrained 1c model, cpu extraction + faster-whisper small.en int8 cpu | 3.1 min | ~16 s/clip extraction on cpu, ~4 s/clip ASR, plus ~1 min of model loading. The Kaggle figure differs: extraction moves to the T4, so the ASR sets the per-epoch cost at ~4 s/clip. Added by hand. |
 | 2026-09-21 | `pytest tests/ -q` | 515 tests | 11 min | full suite after adding eval_by_case.py. Added by hand: pytest does not use run_log.timed |
 <!-- rows appended below by src/run_log.py -->
-| 2026-11-01 | `scripts/train.py --config experiments/configs/bsrnn_cue_context_wide.yaml` | 9,955 trials x 7 epochs, sir0 | 7.3 h | batch 3, cuda, 3766 s/epoch |
+| 2026-11-02 | `scripts/evaluate.py` | --split sir0_val --condition both --est experiments/results/2026-11-02-est-cuecontext-wide-e23 --systems estimate --metrics content --listener judge --out experiments/results/2026-11-02-eval-wide-e23-judge | 37 min |  |
+| 2026-11-02 | `scripts/evaluate.py` | --split sir0_val --condition both --est experiments/results/2026-11-02-est-cuecontext-wide-e21 --systems estimate --metrics content --listener judge --out experiments/results/2026-11-02-eval-wide-e21-judge | 40 min |  |
+| 2026-11-02 | `scripts/make_estimates.py` | 103 trials rendered, sir0 | 19 min | cpu, whole-clip |
+| 2026-11-02 | `scripts/make_estimates.py` | 103 trials rendered, sir0 | 19 min | cpu, whole-clip |
+| 2026-11-01 | `scripts/evaluate.py` | --config experiments/configs/eval_offline_asr_turbo.yaml --est experiments/results/2026-11-01-est-cuecontext-wide-e16 --systems estimate --out experiments/results/2026-11-01-eval-asr-turbo-wide-e16 | 17 min |  |
+| 2026-11-01 | `scripts/make_estimates.py` | 103 trials rendered, sir0 | 22 min | cpu, whole-clip |
+| 2026-11-01 | `scripts/train.py --config experiments/configs/bsrnn_cue_context_wide.yaml` | 9,955 trials x 7 epochs (idx 0-6, session 1), sir0 | 7.3 h | batch 3, cuda, 3766 s/epoch |
+| 2026-11-01 | `scripts/train.py --config experiments/configs/bsrnn_cue_context_wide.yaml --epochs 17 --resume` | 9,955 trials x 10 epochs (idx 7-16, session 2), sir0 | 9.9 h | batch 3, cuda (T4), **3,562 s/epoch**. Copied by hand from the session's own run_times.md |
+| 2026-11-02 | `scripts/train.py --config experiments/configs/bsrnn_cue_context_wide.yaml --epochs 24 --resume` | 9,955 trials x 7 epochs (idx 17-23, session 3), sir0 | 7.1 h | batch 3, cuda (T4), 3,639 s/epoch. Copied by hand from the session's own run_times.md |
 | 2026-10-31 | `scripts/eval_by_case.py --split eval_private --listener judge` | 4 cases, eval_private, listener judge | 2 min |  |
 | 2026-10-31 | `scripts/eval_by_case.py --split eval_private --listener judge` | 4 cases, eval_private, listener judge **(failed)** | 75 s |  |
 | 2026-10-31 | `scripts/eval_by_case.py --split eval_private --listener judge` | 4 cases, eval_private, listener judge | 2 min |  |
